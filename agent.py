@@ -93,6 +93,7 @@ class MiniAgent:
             "add_task": ("Add a task, e.g. 'add task apply to Codeatrix'", self._add_task),
             "tasks": ("Show tasks: 'show my tasks'", self._show_tasks),
             "done": ("Finish a task, e.g. 'done 1'", self._done_task),
+            "count_words": ("Count words, e.g. 'count words in my cover letter draft'", self._count_words),
         }
 
     # -- tool handlers -----------------------------------------------------
@@ -139,6 +140,12 @@ class MiniAgent:
         self.memory.save()
         return f"Done: {tasks[index]['title']}"
 
+    def _count_words(self, text: str) -> str:
+        text = text.strip()
+        if not text:
+            return "What text should I count? Try: count words in my cover letter draft"
+        return f"{len(text.split())} words, {len(text)} characters."
+
     # -- the brain (Stage 1: rules; Stage 2: an LLM picks the tool) -------
     def respond(self, message: str) -> str:
         text = message.strip()
@@ -158,13 +165,14 @@ class MiniAgent:
             (r"^add task\s+(.+)$", "add_task"),
             (r"^(?:show|list)?\s*(?:my\s+)?tasks$", "tasks"),
             (r"^done\s+(\d+)$", "done"),
+            (r"^count words(?: in)?\s+(.+)$", "count_words"),
         ]
         for pattern, tool_name in routes:
             match = re.match(pattern, low)
             if match:
                 argument = match.group(1).strip() if match.groups() else ""
                 # Keep the user's original casing for notes and tasks.
-                if tool_name in {"remember", "add_task"}:
+                if tool_name in {"remember", "add_task", "count_words"}:
                     argument = text[len(text) - len(argument):].strip() if argument else ""
                 return self.tools[tool_name][1](argument)
 

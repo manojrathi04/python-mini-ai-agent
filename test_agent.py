@@ -39,6 +39,13 @@ class TestMiniAgent(unittest.TestCase):
         fresh_agent = MiniAgent(Memory(self.agent.memory.path))
         self.assertIn("Java is my main language", fresh_agent.respond("show my notes"))
 
+    def test_count_words(self):
+        self.assertEqual(
+            self.agent.respond("count words in Java is my main language"),
+            "5 words, 24 characters.",
+        )
+        self.assertIn("What text", self.agent._count_words("  "))
+
     def test_unknown_request(self):
         self.assertIn("Stage 1", self.agent.respond("write me a poem about cricket"))
 

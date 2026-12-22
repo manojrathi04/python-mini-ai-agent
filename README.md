@@ -32,6 +32,7 @@ Things it can do:
 - `remember I want a remote Java internship` — saves to `memory.json`
 - `show my notes` — reads memory back, even after restarting
 - `add task apply to Codeatrix`, `show my tasks`, `done 1`
+- `count words in my cover letter draft` — word/character count for drafts
 
 How it works: `MiniAgent.respond()` is the "brain" — for now it routes
 messages to tools with simple patterns. Each tool is a normal Python
