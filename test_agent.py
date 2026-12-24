@@ -34,6 +34,12 @@ class TestMiniAgent(unittest.TestCase):
         self.assertIn("Done", self.agent.respond("done 1"))
         self.assertIn("[x]", self.agent.respond("show my tasks"))
 
+    def test_done_rejects_out_of_range_number(self):
+        self.agent.respond("add task practise DSA")
+        self.assertIn("task number", self.agent.respond("done 0"))
+        self.assertIn("task number", self.agent.respond("done 99"))
+        self.assertIn("[ ]", self.agent.respond("show my tasks"))
+
     def test_memory_survives_restart(self):
         self.agent.respond("remember Java is my main language")
         fresh_agent = MiniAgent(Memory(self.agent.memory.path))
