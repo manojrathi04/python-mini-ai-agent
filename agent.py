@@ -134,6 +134,8 @@ class MiniAgent:
         tasks = self.memory.data["tasks"]
         try:
             index = int(text.strip()) - 1
+            if not 0 <= index < len(tasks):  # 'done 0' must not wrap to last task
+                raise IndexError
             tasks[index]["done"] = True
         except (ValueError, IndexError):
             return "Tell me the task number, e.g. 'done 1'. Use 'show my tasks' to see them."
