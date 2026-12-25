@@ -1,0 +1,7 @@
+# Secrets and local agent data — never commit these
+.env
+memory.json
+
+# Python cache
+__pycache__/
+*.pyc
