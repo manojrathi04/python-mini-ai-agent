@@ -28,7 +28,7 @@ python3 -m unittest -v                   # run the tests
 
 Things it can do:
 
-- `calculate 15 * 8 + 20` — safe maths tool (no `eval()`)
+- `calculate 15 * 8 + 20` — safe maths tool (no `eval()`; division by zero and huge powers are rejected)
 - `remember I want a remote Java internship` — saves to `memory.json`
 - `show my notes` — reads memory back, even after restarting
 - `add task apply to Codeatrix`, `show my tasks`, `done 1`
