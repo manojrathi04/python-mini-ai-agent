@@ -63,7 +63,10 @@ def _eval(node: ast.AST) -> float:
     if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
         return node.value
     if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
-        return _OPS[type(node.op)](_eval(node.left), _eval(node.right))
+        left, right = _eval(node.left), _eval(node.right)
+        if isinstance(node.op, ast.Pow) and abs(right) > 100:
+            raise ValueError("exponent too large")
+        return _OPS[type(node.op)](left, right)
     if isinstance(node, ast.UnaryOp) and type(node.op) in _OPS:
         return _OPS[type(node.op)](_eval(node.operand))
     raise ValueError("unsupported expression")
@@ -72,6 +75,8 @@ def _eval(node: ast.AST) -> float:
 def tool_calculate(expression: str) -> str:
     try:
         result = _eval(ast.parse(expression, mode="eval"))
+    except ZeroDivisionError:
+        return "I couldn't calculate that: division by zero is not allowed."
     except Exception:
         return f"I couldn't calculate '{expression}'. Try something like: calculate 15 * 8 + 20"
     if isinstance(result, float) and result.is_integer():
