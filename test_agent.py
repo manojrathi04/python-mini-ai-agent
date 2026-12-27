@@ -21,6 +21,10 @@ class TestMiniAgent(unittest.TestCase):
         self.assertEqual(tool_calculate("15 * 8 + 20"), "15 * 8 + 20 = 140")
         self.assertIn("couldn't calculate", tool_calculate("hello"))
 
+    def test_calculator_rejects_unsafe_maths(self):
+        self.assertIn("division by zero", tool_calculate("10 / 0"))
+        self.assertIn("couldn't calculate", tool_calculate("10 ** 1000"))
+
     def test_calculator_rejects_code(self):
         self.assertIn("couldn't calculate", tool_calculate("__import__('os')"))
 
