@@ -44,6 +44,16 @@ class TestMiniAgent(unittest.TestCase):
         self.assertIn("task number", self.agent.respond("done 99"))
         self.assertIn("[ ]", self.agent.respond("show my tasks"))
 
+    def test_delete_task(self):
+        self.agent.respond("add task practise DSA")
+        self.agent.respond("add task update resume")
+        self.assertIn("task number", self.agent.respond("delete task 0"))
+        self.assertIn("task number", self.agent.respond("delete task 99"))
+        self.assertIn("Deleted task: practise DSA", self.agent.respond("delete task 1"))
+        tasks = self.agent.respond("show my tasks")
+        self.assertNotIn("practise DSA", tasks)
+        self.assertIn("1. [ ] update resume", tasks)
+
     def test_memory_survives_restart(self):
         self.agent.respond("remember Java is my main language")
         fresh_agent = MiniAgent(Memory(self.agent.memory.path))

@@ -98,6 +98,7 @@ class MiniAgent:
             "add_task": ("Add a task, e.g. 'add task apply to Codeatrix'", self._add_task),
             "tasks": ("Show tasks: 'show my tasks'", self._show_tasks),
             "done": ("Finish a task, e.g. 'done 1'", self._done_task),
+            "delete_task": ("Delete a task, e.g. 'delete task 1'", self._delete_task),
             "count_words": ("Count words, e.g. 'count words in my cover letter draft'", self._count_words),
         }
 
@@ -147,6 +148,18 @@ class MiniAgent:
         self.memory.save()
         return f"Done: {tasks[index]['title']}"
 
+    def _delete_task(self, text: str) -> str:
+        tasks = self.memory.data["tasks"]
+        try:
+            index = int(text.strip()) - 1
+            if not 0 <= index < len(tasks):  # same guard as 'done'
+                raise IndexError
+        except (ValueError, IndexError):
+            return "Tell me the task number, e.g. 'delete task 1'. Use 'show my tasks' to see them."
+        removed = tasks.pop(index)
+        self.memory.save()
+        return f"Deleted task: {removed['title']}"
+
     def _count_words(self, text: str) -> str:
         text = text.strip()
         if not text:
@@ -172,6 +185,7 @@ class MiniAgent:
             (r"^add task\s+(.+)$", "add_task"),
             (r"^(?:show|list)?\s*(?:my\s+)?tasks$", "tasks"),
             (r"^done\s+(\d+)$", "done"),
+            (r"^(?:delete|remove) task\s+(\d+)$", "delete_task"),
             (r"^count words(?: in)?\s+(.+)$", "count_words"),
         ]
         for pattern, tool_name in routes:

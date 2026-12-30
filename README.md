@@ -31,7 +31,7 @@ Things it can do:
 - `calculate 15 * 8 + 20` — safe maths tool (no `eval()`; division by zero and huge powers are rejected)
 - `remember I want a remote Java internship` — saves to `memory.json`
 - `show my notes` — reads memory back, even after restarting
-- `add task apply to Codeatrix`, `show my tasks`, `done 1`
+- `add task apply to Codeatrix`, `show my tasks`, `done 1`, `delete task 1`
 - `count words in my cover letter draft` — word/character count for drafts
 
 How it works: `MiniAgent.respond()` is the "brain" — for now it routes

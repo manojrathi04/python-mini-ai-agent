@@ -40,7 +40,7 @@ MAX_TOOL_ROUNDS = 5  # guardrail: never loop forever
 SYSTEM_PROMPT = (
     "You are Manoj's friendly personal assistant. Use the tools when they "
     "help: calculate for maths, remember/show_notes for his notes, "
-    "add_task/show_tasks/done_task for his task list, and count_words to "
+    "add_task/show_tasks/done_task/delete_task for his task list, and count_words to "
     "count words/characters in a draft. Answer directly for "
     "general questions. Keep replies short and clear."
 )
@@ -104,6 +104,18 @@ TOOL_SCHEMAS = [
         "function": {
             "name": "done_task",
             "description": "Mark a task as done by its number from show_tasks.",
+            "parameters": {
+                "type": "object",
+                "properties": {"number": {"type": "integer"}},
+                "required": ["number"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "delete_task",
+            "description": "Delete a task by its number from show_tasks.",
             "parameters": {
                 "type": "object",
                 "properties": {"number": {"type": "integer"}},
@@ -191,6 +203,7 @@ class LLMAgent:
             "add_task": lambda a: self.base._add_task(a.get("title", "")),
             "show_tasks": lambda a: self.base._show_tasks(),
             "done_task": lambda a: self.base._done_task(str(a.get("number", ""))),
+            "delete_task": lambda a: self.base._delete_task(str(a.get("number", ""))),
             "count_words": lambda a: self.base._count_words(a.get("text", "")),
         }
 
