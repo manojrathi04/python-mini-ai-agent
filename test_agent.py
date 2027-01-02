@@ -28,6 +28,12 @@ class TestMiniAgent(unittest.TestCase):
     def test_calculator_rejects_code(self):
         self.assertIn("couldn't calculate", tool_calculate("__import__('os')"))
 
+    def test_calculator_rejects_bool_and_overflow(self):
+        # bool is a subclass of int in Python — True must not count as 1.
+        self.assertIn("couldn't calculate", tool_calculate("True + 1"))
+        # Float overflow to inf is reported, not shown as a real answer.
+        self.assertIn("too large", tool_calculate("1e308 * 10"))
+
     def test_remember_and_recall(self):
         self.agent.respond("remember I want a remote Java internship")
         self.assertIn("remote Java internship", self.agent.respond("show my notes"))
