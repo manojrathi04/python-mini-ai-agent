@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import ast
 import json
+import math
 import operator
 import re
 import sys
@@ -60,7 +61,9 @@ def _eval(node: ast.AST) -> float:
     """Safely evaluate a maths expression (never use eval() on user input)."""
     if isinstance(node, ast.Expression):
         return _eval(node.body)
-    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+    # type() check, not isinstance(): bool is a subclass of int in Python,
+    # so True/False must not slip through as 1/0 in maths.
+    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
         return node.value
     if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
         left, right = _eval(node.left), _eval(node.right)
@@ -79,8 +82,11 @@ def tool_calculate(expression: str) -> str:
         return "I couldn't calculate that: division by zero is not allowed."
     except Exception:
         return f"I couldn't calculate '{expression}'. Try something like: calculate 15 * 8 + 20"
-    if isinstance(result, float) and result.is_integer():
-        result = int(result)
+    if isinstance(result, float):
+        if not math.isfinite(result):  # e.g. 1e308 * 10 overflows to inf
+            return f"I couldn't calculate '{expression}': result is too large."
+        if result.is_integer():
+            result = int(result)
     return f"{expression} = {result}"
 
 
